@@ -1,0 +1,58 @@
+{
+  "status": "success",
+  "msg": "success",
+  "rules": [
+    {
+      "rule_id": "640642b6065243b4a0fca48c7ab802bd",
+      "user_id": 404402017216602100,
+      "tag": "claude-referral-v2",
+      "value": "claude.ai/referral OR claude.ai referral",
+      "is_delete": 0,
+      "created_at": "2026-01-21T00:11:50",
+      "updated_at": "2026-01-21T00:11:51",
+      "interval_seconds": 100,
+      "last_tweet_id": 0,
+      "cost_credit": 0,
+      "is_effect": 1
+    },
+    {
+      "rule_id": "1c419268a1f1409a9c689e3657569521",
+      "user_id": 404402017216602100,
+      "tag": "claude-referral",
+      "value": "claude.ai/referral",
+      "is_delete": 0,
+      "created_at": "2026-01-20T23:39:51",
+      "updated_at": "2026-01-20T23:39:51",
+      "interval_seconds": 100,
+      "last_tweet_id": 0,
+      "cost_credit": 0,
+      "is_effect": 1
+    },
+    {
+      "rule_id": "d05e1b5c2cc24a96907aaa88df9d9b0b",
+      "user_id": 404402017216602100,
+      "tag": "claude-referral",
+      "value": "url:\"claude.ai/referral\"",
+      "is_delete": 0,
+      "created_at": "2026-01-20T23:27:16",
+      "updated_at": "2026-01-20T23:27:17",
+      "interval_seconds": 100,
+      "last_tweet_id": 0,
+      "cost_credit": 0,
+      "is_effect": 1
+    },
+    {
+      "rule_id": "e050a26aeadb49e0a0c8f34cbf2a39f0",
+      "user_id": 404402017216602100,
+      "tag": "claude-referral",
+      "value": "claude.ai/referral/",
+      "is_delete": 0,
+      "created_at": "2026-01-20T23:00:19",
+      "updated_at": "2026-01-20T23:05:02",
+      "interval_seconds": 60,
+      "last_tweet_id": 0,
+      "cost_credit": 0,
+      "is_effect": 1
+    }
+  ]
+}
