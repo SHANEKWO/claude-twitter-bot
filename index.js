@@ -3,16 +3,16 @@ const fs = require('fs');
 const path = require('path');
 require('dotenv').config();
 
-const TWITTER_API_KEY = process.env.TWITTER_API_KEY;
+// Optional: set TWITTER_SEARCH_ORIGIN (HTTPS host only) and TWITTER_SEARCH_KEY together.
+const search = require('./search')(axios, process.env);
 const TELEGRAM_BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN;
 const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID;
 
-if (!TWITTER_API_KEY || !TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
-    console.error('Error: TWITTER_API_KEY, TELEGRAM_BOT_TOKEN, and TELEGRAM_CHAT_ID must be set in .env');
+if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
+    console.error('Error: TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID must be set in .env');
     process.exit(1);
 }
 
-const SEARCH_URL = 'https://api.twitterapi.io/twitter/tweet/advanced_search';
 const LAST_ID_FILE = path.join(__dirname, 'last_id.txt');
 const POLL_INTERVAL = 240000; // 4 minutes (240 seconds)
 const SEARCH_QUERY = 'claude.ai/referral OR "claude.ai referral"';
@@ -83,15 +83,10 @@ async function pollTweets() {
 
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
         try {
-            const response = await axios.get(SEARCH_URL, {
-                headers: { 'X-API-Key': TWITTER_API_KEY },
-                params: {
-                    query: SEARCH_QUERY,
-                    queryType: 'Latest'
-                }
-            });
+            const response = await search(SEARCH_QUERY);
 
-            const tweets = response.data.tweets || [];
+            const tweets = response.data.tweets;
+            if (!Array.isArray(tweets)) throw new Error('Search did not return a tweet list');
             console.log(`Found ${tweets.length} recent tweets.`);
 
             const lastId = getLastProcessedId();
@@ -119,6 +114,10 @@ async function pollTweets() {
             return;
 
         } catch (error) {
+            if (error.response?.status === 410) {
+                console.error('Search endpoint retired (410). Configure a compatible search origin and key.');
+                return;
+            }
             const is500Error = error.response?.status === 500 ||
                 error.response?.data?.message?.includes('Internal server error');
 
@@ -128,7 +127,7 @@ async function pollTweets() {
                 await new Promise(resolve => setTimeout(resolve, delay));
             } else {
                 // Either not a 500 error, or we've exhausted retries
-                console.error('Error during polling:', error.response ? JSON.stringify(error.response.data) : error.message);
+                console.error('Error during polling:', error.response?.status || error.message);
                 if (is500Error) {
                     console.log('⏭️  Max retries reached. Will try again in next polling cycle.');
                 }
